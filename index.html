@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f8dce9">
+<meta name="description" content="LunaBloom is a private menstrual cycle journal for tracking periods, symptoms and learning about menstrual health.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LunaBloom">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./lunabloom-icon.svg">
+<link rel="apple-touch-icon" href="./lunabloom-icon-512.png">
 <link rel="icon" href="data:,">
 <title>LunaBloom | Menstrual Health & Cycle Journal</title>
 <style>
@@ -53,7 +61,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:25px}hr{bo
 @media(max-width:420px){.two{grid-template-columns:1fr}.day{min-height:37px}.card{padding:15px}.brand{font-size:18px}}
 </style></head>
 <body>
-<header class="topbar"><div class="nav"><div class="brand">🌸 Luna<b>Bloom</b><small>your cycle & body journal</small></div><div class="navright"><span class="tiny">Private on this device</span><button class="iconbtn" id="themeBtn" aria-label="Switch theme">☾</button></div></div></header>
+<header class="topbar"><div class="nav"><div class="brand">🌸 Luna<b>Bloom</b><small>your cycle & body journal</small></div><div class="navright"><button class="iconbtn" id="installBtn" hidden>Install app</button><span class="tiny">Private on this device</span><button class="iconbtn" id="themeBtn" aria-label="Switch theme">☾</button></div></div></header>
 <main class="wrap">
 <section class="hero"><div><div class="kicker">A kinder way to understand your cycle</div><h1>Your body has a rhythm.<br>Get to know it.</h1><p>Track periods and symptoms, explore cycle patterns, and learn about menstrual health in a calm, judgement-free space.</p></div><button class="btn" onclick="go('track')">＋ Log a period</button></section>
 <nav class="tabs" aria-label="Main navigation">
@@ -169,5 +177,35 @@ function addLunaMessage(text,type){const el=document.createElement('div');el.cla
 function openLuna(){const chat=$('lunaChat');chat.classList.add('open');chat.setAttribute('aria-hidden','false');$('lunaInput').focus();if(!$('lunaMessages').children.length)addLunaMessage('Hi, I’m Luna. Ask me about your cycle, reproductive anatomy, hormones, pregnancy, menopause, symptoms or where to get help. I provide education, not a diagnosis.', 'assistant')}
 function closeLuna(){const chat=$('lunaChat');chat.classList.remove('open');chat.setAttribute('aria-hidden','true');$('lunaLauncher').focus()}
 function init(){$('symptomChoices').innerHTML=SYMPTOMS.map(s=>`<label class="check"><input type="checkbox" value="${s}">${s}</label>`).join('');$('periodStart').max=iso(today());$('logDate').max=iso(today());$('periodStart').value=iso(today());$('logDate').value=iso(today());$('periodForm').addEventListener('submit',savePeriod);$('dailyForm').addEventListener('submit',saveLog);$('themeBtn').addEventListener('click',()=>setTheme(data.theme==='dark'?'light':'dark'));$('importFile').addEventListener('change',importData);$('lunaLauncher').addEventListener('click',openLuna);$('lunaClose').addEventListener('click',closeLuna);$('lunaPrompts').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){let q=e.target.textContent;$('lunaInput').value=q;$('lunaForm').requestSubmit()}});$('lunaForm').addEventListener('submit',e=>{e.preventDefault();let q=$('lunaInput').value.trim();if(!q)return;addLunaMessage(q,'user');$('lunaInput').value='';window.setTimeout(()=>addLunaMessage(lunaAnswer(q),'assistant'),180)});$('cycleSetting').value=data.settings.cycle||28;$('periodSetting').value=data.settings.duration||5;setTheme(data.theme||'light');render()}
+// Progressive Web App installation and offline support.
+let deferredInstallPrompt = null;
+const installButton = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installButton) installButton.hidden = false;
+});
+if (installButton) {
+  installButton.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) {
+      alert('To install LunaBloom, open your browser menu and choose “Add to Home screen” or “Install app”.');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installButton.hidden = true;
+  });
+}
+window.addEventListener('appinstalled', () => {
+  if (installButton) installButton.hidden = true;
+});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((error) => {
+      console.warn('LunaBloom offline support could not be registered:', error);
+    });
+  });
+}
 init();
 </script></body></html>
