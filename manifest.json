@@ -1,0 +1,25 @@
+{
+  "name": "LunaBloom | Menstrual Health & Cycle Journal",
+  "short_name": "LunaBloom",
+  "description": "A private menstrual cycle journal for tracking periods, symptoms and learning about menstrual health.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff9fc",
+  "theme_color": "#f8dce9",
+  "icons": [
+    {
+      "src": "./lunabloom-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./lunabloom-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
